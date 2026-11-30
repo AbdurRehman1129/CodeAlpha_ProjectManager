@@ -7,6 +7,9 @@ node_modules/
 .env.*
 !.env.example
 
+package-lock.json
+package.json
+
 # Build files
 dist/
 build/
