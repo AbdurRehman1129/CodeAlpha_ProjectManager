@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { useSocket, useSocketEvents } from '../context/SocketContext.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import CreateProjectModal from '../components/CreateProjectModal.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -36,6 +37,23 @@ export default function Projects() {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  // Live: someone adds you to a project, or removes you from one
+  useSocketEvents({
+    notification: (n) => { if (n.type === 'added_to_project') load(); },
+    'project:removed': () => load(),
+  });
+
+  // Back online after a dropped connection: refresh the list
+  const { socket } = useSocket();
+  useEffect(() => {
+    if (!socket) return undefined;
+    let first = true;
+    if (socket.connected) first = false;
+    const onConnect = () => { if (first) { first = false; return; } load(); };
+    socket.on('connect', onConnect);
+    return () => socket.off('connect', onConnect);
+  }, [socket, load]);
 
   const visible = useMemo(() => {
     if (!projects) return [];

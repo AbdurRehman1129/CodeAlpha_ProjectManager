@@ -136,6 +136,7 @@ router.delete('/:id', loadProject, ownerOnly, async (req, res, next) => {
       Project.deleteOne({ _id: id }),
     ]);
     realtime.toProject(id, 'project:deleted', { projectId: String(id) });
+    realtime.closeProjectRoom(id);
     res.json({ message: 'Project deleted' });
   } catch (err) {
     next(err);
@@ -195,6 +196,8 @@ router.delete('/:id/members/:userId', loadProject, async (req, res, next) => {
     const project = projectJSON(await populated(req.project._id), req.user._id);
     realtime.toProject(req.project._id, 'project:updated', { project });
     realtime.toUsers([userId], 'project:removed', { projectId: String(req.project._id) });
+    // stop sending this person the project's live events straight away
+    await realtime.removeUserFromProject(userId, req.project._id);
     res.json({ message: isSelf ? 'You left the project' : 'Member removed', project });
   } catch (err) {
     next(err);

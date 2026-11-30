@@ -13,6 +13,9 @@ export const userCache = {
   set(u) { try { localStorage.setItem('tf_user', JSON.stringify(u)); } catch { /* ignore */ } },
 };
 
+// The live socket's id. Sent with every request so the server does not echo our own changes back to us.
+export const live = { socketId: null };
+
 // api('/projects')                              GET
 // api('/projects', { method: 'POST', body })    JSON body
 // Throws an Error with .message (from the server) and .status.
@@ -21,6 +24,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   const token = tokenStore.get();
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (live.socketId) headers['X-Socket-Id'] = live.socketId;
 
   let res;
   try {

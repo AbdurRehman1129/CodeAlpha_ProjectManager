@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
+import NotificationBell from './NotificationBell.jsx';
 
 export function Logo() {
   return (
@@ -24,6 +25,7 @@ export default function Navbar() {
           <NavLink to="/" end>Projects</NavLink>
         </nav>
         <div className="nav-right">
+          <NotificationBell />
           <span className="nav-user" title={user.email}>
             <Avatar name={user.name} size="sm" title="" />
             <span className="nav-name">{user.name}</span>

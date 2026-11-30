@@ -1,11 +1,27 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import TaskComments from './TaskComments.jsx';
 import { api } from '../api.js';
 import { PRIORITIES, STATUSES, timeAgo, toDateInput } from '../utils.js';
 
+// True when someone else changed a field of the task while this dialog was open
+function changedRemotely(opened, latest) {
+  if (!latest) return false;
+  const id = (t) => (t.assignee ? t.assignee.id : '');
+  return (
+    opened.title !== latest.title ||
+    (opened.description || '') !== (latest.description || '') ||
+    opened.status !== latest.status ||
+    opened.priority !== latest.priority ||
+    String(opened.dueDate || '') !== String(latest.dueDate || '') ||
+    id(opened) !== id(latest)
+  );
+}
+
 // Create or edit a task. mode: 'create' | 'edit'
-export default function TaskModal({ mode, task, defaultStatus = 'todo', project, me, onClose, onSaved, onDeleted }) {
+// latest: the newest copy of the task from the board (live updates); onLoadLatest reopens the dialog with it.
+export default function TaskModal({ mode, task, latest, defaultStatus = 'todo', project, me, onClose, onSaved, onDeleted, onLoadLatest, onCommentCount }) {
   const editing = mode === 'edit';
   const start = editing
     ? {
@@ -81,6 +97,13 @@ export default function TaskModal({ mode, task, defaultStatus = 'todo', project,
   return (
     <>
       <Modal title={editing ? 'Edit task' : 'New task'} onClose={onClose} wide>
+        <div className="modal-scroll">
+        {editing && changedRemotely(task, latest) && (
+          <div className="remote-banner" role="status">
+            <span>Someone else just changed this task.</span>
+            <button type="button" className="link-btn" onClick={onLoadLatest}>Load latest changes</button>
+          </div>
+        )}
         <form className="modal-body" onSubmit={submit} noValidate>
           <label className="field">
             Title
@@ -143,6 +166,11 @@ export default function TaskModal({ mode, task, defaultStatus = 'todo', project,
             </div>
           </div>
         </form>
+
+        {editing && (
+          <TaskComments taskId={task.id} me={me} isProjectOwner={project.isOwner} onCount={onCommentCount} />
+        )}
+        </div>
       </Modal>
 
       {confirmDelete && (

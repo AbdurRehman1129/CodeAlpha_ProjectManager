@@ -7,17 +7,17 @@ import { STATUSES } from '../utils.js';
 // Three columns with draggable cards.
 // tasks: every task of the project. matches(task): false hides a task (search / "my tasks").
 // While a filter is on, dragging is switched off because positions would not match the full list.
-export default function Board({ tasks, matches, filtering, onMove, onOpen, onAdd }) {
+export default function Board({ tasks, matches, filtering, onMove, onOpen, onAdd, onDragStart, onDragEnd }) {
   const columns = useMemo(() => columnsOf(tasks), [tasks]);
 
   function handleDragEnd({ source, destination, draggableId }) {
-    if (!destination) return;
-    if (destination.droppableId === source.droppableId && destination.index === source.index) return;
-    onMove(draggableId, destination.droppableId, destination.index);
+    const moved = destination && !(destination.droppableId === source.droppableId && destination.index === source.index);
+    if (moved) onMove(draggableId, destination.droppableId, destination.index);
+    if (onDragEnd) onDragEnd(); // after onMove, so the page knows a save is in flight
   }
 
   return (
-    <DragDropContext onDragEnd={handleDragEnd}>
+    <DragDropContext onDragStart={() => onDragStart && onDragStart()} onDragEnd={handleDragEnd}>
       <div className="board">
         {STATUSES.map(({ key, label }) => {
           const all = columns[key];

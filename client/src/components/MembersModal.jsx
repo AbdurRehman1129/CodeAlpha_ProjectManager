@@ -6,7 +6,7 @@ import { api } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
 
 // Member list for a project. The owner can add and remove people, anyone else can leave.
-export default function MembersModal({ project, user, onProjectChange, onLeft, onClose }) {
+export default function MembersModal({ project, user, online = [], onProjectChange, onLeft, onClose }) {
   const toast = useToast();
   const [email, setEmail] = useState('');
   const [inviteError, setInviteError] = useState('');
@@ -65,7 +65,10 @@ export default function MembersModal({ project, user, onProjectChange, onLeft, o
                 <li key={m.id} className="member-row">
                   <Avatar name={m.name} size="md" />
                   <div className="member-info">
-                    <strong>{m.name}{isMe ? ' (you)' : ''}</strong>
+                    <strong>
+                      {m.name}{isMe ? ' (you)' : ''}
+                      {online.includes(m.id) && <span className="online-dot" title="Online now" aria-label="Online now" />}
+                    </strong>
                     <span className="muted small">{m.email}</span>
                   </div>
                   {isOwnerRow && <span className="badge badge-owner">Owner</span>}
