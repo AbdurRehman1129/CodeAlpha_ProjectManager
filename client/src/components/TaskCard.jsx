@@ -2,7 +2,7 @@ import Avatar from './Avatar.jsx';
 import { PRIORITIES, dueInfo } from '../utils.js';
 
 // One card on the board. `provided` and `snapshot` come from <Draggable>.
-export default function TaskCard({ task, provided, snapshot, onOpen }) {
+export default function TaskCard({ task, provided, snapshot, onOpen, flash }) {
   const due = dueInfo(task.dueDate, task.status);
   const priority = PRIORITIES.find((p) => p.key === task.priority);
 
@@ -11,7 +11,7 @@ export default function TaskCard({ task, provided, snapshot, onOpen }) {
       ref={provided.innerRef}
       {...provided.draggableProps}
       {...provided.dragHandleProps}
-      className={`task-card prio-${task.priority}${snapshot.isDragging ? ' dragging' : ''}`}
+      className={`task-card prio-${task.priority}${snapshot.isDragging ? ' dragging' : ''}${flash ? (flash % 2 ? ' flash-a' : ' flash-b') : ''}`}
       onClick={() => onOpen(task)}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(task); }}
       aria-label={`${task.title}. ${priority ? priority.label : ''} priority. Press Enter to open, Space to pick up and move.`}

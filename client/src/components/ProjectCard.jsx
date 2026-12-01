@@ -48,7 +48,7 @@ export default function ProjectCard({ project, onDelete }) {
           aria-valuenow={pct}
           aria-label="Completed tasks"
         >
-          <div className="progress-bar" style={{ width: `${pct}%` }} />
+          <div className={`progress-bar${total > 0 && pct === 100 ? ' complete' : ''}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
 

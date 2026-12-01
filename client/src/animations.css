@@ -1,0 +1,238 @@
+/* =====================================================================
+   TaskFlow animations  (loaded after index.css, so it can refine anything there)
+   - Only transform / opacity / box-shadow are animated, so it stays smooth.
+   - Individual `translate`, `rotate` and `scale` properties are used on task cards
+     so they never fight the drag-and-drop library, which controls `transform`.
+   - Everything is switched off for people who prefer reduced motion (bottom).
+   ===================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --glow: 99, 102, 241; /* accent colour as r, g, b for glows */
+}
+html { scroll-behavior: smooth; }
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { width: 0; } }
+@keyframes sheen { to { background-position: -200% 0; } }
+@keyframes draw { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes ring { 0%, 100% { rotate: 0deg; } 15% { rotate: 18deg; } 30% { rotate: -16deg; } 45% { rotate: 11deg; } 60% { rotate: -8deg; } 75% { rotate: 4deg; } }
+@keyframes badgePop { 0% { scale: .3; } 60% { scale: 1.35; } 100% { scale: 1; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, .45); } 50% { box-shadow: 0 0 0 5px rgba(217, 119, 6, 0); } }
+@keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .5); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); } }
+@keyframes greenPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(18, 128, 92, .5); } 50% { box-shadow: 0 0 0 5px rgba(18, 128, 92, 0); } }
+@keyframes accentPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--glow), .5); } 50% { box-shadow: 0 0 0 5px rgba(var(--glow), 0); } }
+@keyframes overPulse { 0%, 100% { box-shadow: inset 0 0 0 2px rgba(var(--glow), .15); } 50% { box-shadow: inset 0 0 0 2px rgba(var(--glow), .5); } }
+@keyframes toastLife {
+  0% { opacity: 0; transform: translateY(20px) scale(.95); }
+  6% { opacity: 1; transform: none; }
+  92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+@keyframes toastBar { to { transform: scaleX(0); } }
+@keyframes blobA { from { translate: 0 0; scale: 1; } to { translate: 12vmax 8vmax; scale: 1.25; } }
+@keyframes blobB { from { translate: 0 0; scale: 1.1; } to { translate: -10vmax -9vmax; scale: .9; } }
+/* A card that was just created or changed (by you or by someone else) glows once.
+   Two identical copies let the animation restart when the same card changes twice. */
+@keyframes cardFlashA {
+  0% { box-shadow: 0 0 0 0 rgba(var(--glow), .65); background: var(--accent-soft); scale: 1.035; }
+  35% { box-shadow: 0 0 0 9px rgba(var(--glow), 0); scale: 1; }
+  100% { box-shadow: 0 1px 2px rgba(23, 32, 51, .06); background: var(--card); scale: 1; }
+}
+@keyframes cardFlashB {
+  0% { box-shadow: 0 0 0 0 rgba(var(--glow), .65); background: var(--accent-soft); scale: 1.035; }
+  35% { box-shadow: 0 0 0 9px rgba(var(--glow), 0); scale: 1; }
+  100% { box-shadow: 0 1px 2px rgba(23, 32, 51, .06); background: var(--card); scale: 1; }
+}
+
+/* ---------- Page entrance ---------- */
+/* Every block of a page eases in one after another. The board and project grid are skipped
+   (their cards and columns animate themselves). */
+.container > *:not(.board):not(.project-grid) { animation: fadeUp .5s var(--ease-out) backwards; }
+.container > *:nth-child(2) { animation-delay: .06s; }
+.container > *:nth-child(3) { animation-delay: .12s; }
+.container > *:nth-child(4) { animation-delay: .18s; }
+.container > *:nth-child(n+5) { animation-delay: .24s; }
+.state-card { animation: popIn .5s var(--ease-spring) backwards; }
+
+/* ---------- Logo and navbar ---------- */
+.logo svg path { stroke-dasharray: 26; animation: draw .7s .15s var(--ease-out) backwards; }
+.logo svg { transition: rotate .35s var(--ease-spring), scale .35s var(--ease-spring); }
+.brand:hover .logo svg { rotate: -10deg; scale: 1.12; }
+.nav-links a { transition: background .2s, color .2s; }
+.nav-user .avatar { transition: scale .25s var(--ease-spring); }
+.nav-user:hover .avatar { scale: 1.12; }
+
+/* ---------- Login and register ---------- */
+.auth-page { position: relative; overflow: hidden; }
+.auth-page::before, .auth-page::after {
+  content: ''; position: absolute; z-index: 0; width: 48vmax; height: 48vmax; border-radius: 50%;
+  filter: blur(70px); opacity: .32; pointer-events: none;
+}
+.auth-page::before { top: -20vmax; left: -16vmax; background: radial-gradient(circle, #6366f1 0%, transparent 65%); animation: blobA 16s ease-in-out infinite alternate; }
+.auth-page::after { bottom: -22vmax; right: -16vmax; background: radial-gradient(circle, #06b6d4 0%, transparent 65%); animation: blobB 19s ease-in-out infinite alternate; }
+@media (prefers-color-scheme: dark) { .auth-page::before, .auth-page::after { opacity: .22; } }
+.auth-card { position: relative; z-index: 1; animation: popIn .7s var(--ease-spring) backwards; }
+.auth-card > .auth-brand { animation: fadeUp .5s .1s var(--ease-out) backwards; }
+.auth-card > .auth-title { animation: fadeUp .5s .18s var(--ease-out) backwards; }
+.auth-card > .auth-sub { animation: fadeUp .5s .24s var(--ease-out) backwards; }
+.auth-card > form { animation: fadeUp .5s .3s var(--ease-out) backwards; }
+.auth-card > .auth-switch { animation: fadeUp .5s .38s var(--ease-out) backwards; }
+/* a wrong password or invalid form shakes the message in */
+.form-error:not(:empty) { animation: shake .45s ease-in-out; }
+
+/* ---------- Buttons and inputs ---------- */
+.btn {
+  transition: transform .18s var(--ease-out), box-shadow .25s, background .15s, opacity .15s, filter .15s, border-color .15s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: scale(.96); transition-duration: .08s; }
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(var(--glow), .35); }
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .3) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform .7s var(--ease-out);
+}
+.btn-primary:hover:not(:disabled)::after { transform: translateX(120%); }
+.btn-danger:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(194, 51, 47, .3); }
+.icon-btn { transition: background .2s, color .2s, scale .2s var(--ease-spring); }
+.icon-btn:hover:not(:disabled) { scale: 1.1; }
+.icon-btn:active:not(:disabled) { scale: .9; }
+.icon-btn svg { transition: rotate .3s var(--ease-spring); }
+.modal-head .icon-btn:hover svg { rotate: 90deg; }
+.project-delete:hover svg { rotate: -12deg; }
+.link-btn, .back-link { transition: color .2s, translate .2s var(--ease-out); }
+.back-link:hover { translate: -4px 0; text-decoration: none; }
+.field input, .field textarea, .field select, .invite-form input, .search-input, .comment-form textarea {
+  transition: border-color .2s, box-shadow .25s, background .2s;
+}
+.field input:focus, .field textarea:focus, .field select:focus, .invite-form input:focus, .search-input:focus, .comment-form textarea:focus {
+  box-shadow: 0 0 0 4px rgba(var(--glow), .16);
+}
+.toggle, .segmented button { transition: background .2s, color .2s, border-color .2s, scale .15s; }
+.toggle:active, .segmented button:active { scale: .95; }
+.search-input { transition: border-color .2s, box-shadow .25s, background .2s, width .3s var(--ease-out); }
+
+/* ---------- Project cards ---------- */
+.project-card:not(.skeleton) { animation: fadeUp .55s var(--ease-out) backwards; }
+.project-card { transition: transform .3s var(--ease-out), box-shadow .3s, border-color .3s; }
+.project-card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(var(--glow), .16); border-color: rgba(var(--glow), .45); }
+.project-grid > .project-card:nth-child(1) { animation-delay: .03s; }
+.project-grid > .project-card:nth-child(2) { animation-delay: .09s; }
+.project-grid > .project-card:nth-child(3) { animation-delay: .15s; }
+.project-grid > .project-card:nth-child(4) { animation-delay: .21s; }
+.project-grid > .project-card:nth-child(5) { animation-delay: .27s; }
+.project-grid > .project-card:nth-child(6) { animation-delay: .33s; }
+.project-grid > .project-card:nth-child(7) { animation-delay: .39s; }
+.project-grid > .project-card:nth-child(n+8) { animation-delay: .45s; }
+.badge { transition: background .2s, color .2s; }
+
+/* progress bars fill up when they appear; a finished project shimmers */
+.progress-bar { animation: grow 1s .2s var(--ease-out) backwards; }
+.progress-bar.complete {
+  background: linear-gradient(90deg, var(--done) 0%, #6ee7b7 50%, var(--done) 100%); background-size: 200% 100%;
+  animation: grow 1s .2s var(--ease-out) backwards, sheen 2.6s linear infinite;
+}
+
+/* avatars fan out on hover */
+.avatar { transition: translate .2s var(--ease-out), margin .2s var(--ease-out); }
+.avatar-stack:hover .avatar + .avatar { margin-left: -2px; }
+.avatar-stack .avatar:hover { translate: 0 -3px; }
+.members-btn { transition: background .2s, scale .2s var(--ease-spring), box-shadow .2s; }
+.members-btn:hover { scale: 1.03; box-shadow: var(--shadow); }
+.members-btn:active { scale: .97; }
+
+/* ---------- Kanban board ---------- */
+.column { animation: fadeUp .55s var(--ease-out) backwards; }
+.board > .column:nth-child(1) { animation-delay: .05s; }
+.board > .column:nth-child(2) { animation-delay: .14s; }
+.board > .column:nth-child(3) { animation-delay: .23s; }
+.column-list { transition: background .2s; }
+.column-list.over { animation: overPulse 1.2s ease-in-out infinite; }
+.column-empty { transition: border-color .2s, color .2s; }
+.column-list.over .column-empty { border-color: var(--accent); color: var(--accent); }
+.add-task { transition: background .15s, color .15s, padding-left .25s var(--ease-out); }
+.add-task:hover { padding-left: 14px; }
+.count { transition: background .2s, color .2s; }
+.dot-in-progress { animation: breathe 2.4s ease-in-out infinite; }
+
+.task-card { transition: border-color .15s, box-shadow .25s, translate .25s var(--ease-out), scale .2s var(--ease-spring), rotate .2s var(--ease-spring); }
+.task-card:hover:not(.dragging) { translate: 0 -2px; box-shadow: 0 10px 22px rgba(23, 32, 51, .12); }
+.task-card:active:not(.dragging) { scale: .985; }
+.task-card.dragging { rotate: 2.5deg; scale: 1.04; }
+.task-card.flash-a { animation: cardFlashA 1.7s var(--ease-out); }
+.task-card.flash-b { animation: cardFlashB 1.7s var(--ease-out); }
+.tag-due.overdue { animation: beat 2.2s ease-in-out infinite; }
+.task-comments { transition: color .2s, scale .2s var(--ease-spring); }
+.task-card:hover .task-comments { color: var(--accent); scale: 1.1; }
+.filter-note { animation: dropIn .3s var(--ease-out); }
+
+/* ---------- Dialogs ---------- */
+.modal-overlay { animation: fadeIn .22s ease-out backwards; backdrop-filter: blur(3px); }
+.modal { animation: popIn .35s var(--ease-spring) backwards; }
+.member-row { animation: slideIn .35s var(--ease-out) backwards; }
+.member-row:nth-child(1) { animation-delay: .05s; }
+.member-row:nth-child(2) { animation-delay: .1s; }
+.member-row:nth-child(3) { animation-delay: .15s; }
+.member-row:nth-child(4) { animation-delay: .2s; }
+.member-row:nth-child(n+5) { animation-delay: .25s; }
+.remote-banner { animation: dropIn .35s var(--ease-spring) backwards; }
+
+/* ---------- Comments ---------- */
+.comment { animation: slideIn .4s var(--ease-out) backwards; }
+.comment:nth-child(1) { animation-delay: .05s; }
+.comment:nth-child(2) { animation-delay: .1s; }
+.comment:nth-child(3) { animation-delay: .15s; }
+.comment:nth-child(4) { animation-delay: .2s; }
+.comment:nth-child(n+5) { animation-delay: .25s; }
+.comment-main { transition: border-color .2s, box-shadow .2s; }
+.comment:hover .comment-main { border-color: rgba(var(--glow), .35); box-shadow: 0 4px 14px rgba(23, 32, 51, .06); }
+.comment-del { transition: color .2s, opacity .2s; opacity: .55; }
+.comment:hover .comment-del { opacity: 1; }
+.comments-empty { animation: fadeIn .5s .1s backwards; }
+
+/* ---------- Notifications ---------- */
+.bell-btn.ring svg { transform-origin: 50% 10%; animation: ring .95s ease-in-out; }
+.bell-badge { animation: badgePop .45s var(--ease-spring); }
+.bell-menu { transform-origin: top right; animation: menuIn .24s var(--ease-out) backwards; }
+@media (max-width: 560px) { .bell-menu { transform-origin: top center; } }
+.bell-item { transition: background .2s, translate .2s var(--ease-out); animation: slideIn .35s var(--ease-out) backwards; }
+.bell-item:hover { translate: 3px 0; }
+.bell-item:nth-child(1) { animation-delay: .03s; }
+.bell-item:nth-child(2) { animation-delay: .07s; }
+.bell-item:nth-child(3) { animation-delay: .11s; }
+.bell-item:nth-child(4) { animation-delay: .15s; }
+.bell-item:nth-child(5) { animation-delay: .19s; }
+.bell-item:nth-child(n+6) { animation-delay: .23s; }
+.bell-dot { animation: accentPulse 2s ease-in-out infinite; }
+
+/* ---------- Live status ---------- */
+.live-pill { transition: color .3s, border-color .3s; }
+.live-pill:not(.on) .live-dot { animation: blink 1s ease-in-out infinite; }
+.online-dot { animation: greenPulse 2s ease-in-out infinite; }
+
+/* ---------- Toasts ---------- */
+.toast { position: relative; overflow: hidden; animation: toastLife 4s var(--ease-out) both; }
+.toast::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: rgba(255, 255, 255, .55); transform-origin: left; animation: toastBar 4s linear forwards; }
+
+/* ---------- Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+}

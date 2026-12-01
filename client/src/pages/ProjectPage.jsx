@@ -38,6 +38,22 @@ export default function ProjectPage() {
   const projectRef = useRef(null);
   projectRef.current = project;
 
+  // Cards that just changed glow briefly. flash[taskId] is a counter, so the glow replays if the same card changes again.
+  const [flash, setFlash] = useState({});
+  const flashSeq = useRef(0);
+  const flashTimers = useRef({});
+  const flashTask = useCallback((taskId) => {
+    if (!taskId) return;
+    flashSeq.current += 1;
+    const token = flashSeq.current;
+    setFlash((f) => ({ ...f, [taskId]: token }));
+    clearTimeout(flashTimers.current[taskId]);
+    flashTimers.current[taskId] = setTimeout(() => {
+      setFlash((f) => { const next = { ...f }; delete next[taskId]; return next; });
+    }, 1800);
+  }, []);
+  useEffect(() => () => Object.values(flashTimers.current).forEach(clearTimeout), []);
+
   // ----- loading
   useEffect(() => {
     let cancelled = false;
@@ -147,9 +163,11 @@ export default function ProjectPage() {
   const upsert = (task) => (cur) => (cur.some((t) => t.id === task.id) ? cur.map((t) => (t.id === task.id ? task : t)) : [...cur, task]);
 
   useSocketEvents({
-    'task:created': ({ task }) => { if (task.project === id) applyRemote(() => setTasks(upsert(task))); },
-    'task:updated': ({ task }) => { if (task.project === id) applyRemote(() => setTasks(upsert(task))); },
-    'board:changed': ({ tasks: all }) => { if (!all.length || all[0].project === id) applyRemote(() => setTasks(all)); },
+    'task:created': ({ task }) => { if (task.project === id) applyRemote(() => { setTasks(upsert(task)); flashTask(task.id); }); },
+    'task:updated': ({ task }) => { if (task.project === id) applyRemote(() => { setTasks(upsert(task)); flashTask(task.id); }); },
+    'board:changed': ({ tasks: all, movedTaskId }) => {
+      if (!all.length || all[0].project === id) applyRemote(() => { setTasks(all); flashTask(movedTaskId); });
+    },
     'task:deleted': ({ taskId, projectId }) => {
       if (projectId === id) applyRemote(() => setTasks((cur) => cur.filter((t) => t.id !== taskId)));
     },
@@ -188,6 +206,7 @@ export default function ProjectPage() {
   function handleSaved(task, kind) {
     setTasks((cur) => (kind === 'created' ? [...cur, task] : cur.map((t) => (t.id === task.id ? task : t))));
     setTaskModal(null);
+    flashTask(task.id);
     toast(kind === 'created' ? 'Task created' : 'Task updated', 'success');
   }
 
@@ -258,7 +277,7 @@ export default function ProjectPage() {
             {total > 0 && <span>{pct}%</span>}
           </div>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Completed tasks">
-            <div className="progress-bar" style={{ width: `${pct}%` }} />
+            <div className={`progress-bar${total > 0 && pct === 100 ? ' complete' : ''}`} style={{ width: `${pct}%` }} />
           </div>
         </div>
 
@@ -296,6 +315,7 @@ export default function ProjectPage() {
         tasks={tasks}
         matches={matches}
         filtering={filtering}
+        flash={flash}
         onMove={handleMove}
         onDragStart={() => { dragging.current = true; }}
         onDragEnd={() => { dragging.current = false; flushIfIdle(); }}

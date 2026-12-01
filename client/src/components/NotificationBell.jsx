@@ -25,7 +25,11 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [ringing, setRinging] = useState(false);
+  const ringTimer = useRef(null);
   const wrapRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(ringTimer.current), []);
 
   const load = useCallback(async () => {
     try {
@@ -59,6 +63,9 @@ export default function NotificationBell() {
       setItems((cur) => (cur.some((x) => x.id === n.id) ? cur : [n, ...cur]));
       setUnread((u) => u + 1);
       toast(n.message, 'info');
+      setRinging(true); // shake the bell for a moment
+      clearTimeout(ringTimer.current);
+      ringTimer.current = setTimeout(() => setRinging(false), 1000);
     },
   });
 
@@ -108,7 +115,7 @@ export default function NotificationBell() {
     <div className="bell-wrap" ref={wrapRef}>
       <button
         type="button"
-        className="icon-btn bell-btn"
+        className={`icon-btn bell-btn${ringing ? ' ring' : ''}`}
         onClick={() => setOpen((o) => !o)}
         aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-haspopup="true"
@@ -117,7 +124,7 @@ export default function NotificationBell() {
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
         </svg>
-        {unread > 0 && <span className="bell-badge">{unread > 99 ? '99+' : unread}</span>}
+        {unread > 0 && <span key={unread} className="bell-badge">{unread > 99 ? '99+' : unread}</span>}
       </button>
 
       {open && (
