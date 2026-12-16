@@ -15,7 +15,9 @@ TaskFlow is a collaborative project management app. Create projects, invite team
 - **Comments inside tasks**: threaded per task, authors and project owners can delete
 - **Real-time updates (Socket.io)**: tasks, drags, comments and member changes appear instantly for everyone on the board, with a live "N online" indicator and a banner if someone edits the task you have open
 - **Notifications**: bell with unread badge; you are notified when you are added to a project, assigned a task, or someone comments on your task. Click one to jump straight to the task
-- Responsive layout, light and dark mode
+- **Profile page**: edit your name and email, change your password, delete your account
+- Show / hide password buttons on every password field
+- Responsive "Aurora" theme with a light / dark switch
 
 ## Tech stack
 
@@ -72,6 +74,7 @@ npm run dev                 # http://localhost:5173  (API and Socket.io are prox
 | `JWT_SECRET` | long random string used to sign tokens |
 | `JWT_EXPIRES_IN` | token lifetime, default `7d` |
 | `PORT` | default `5000` |
+| `CLIENT_URL` | deployed frontend URL(s) allowed by CORS (leave empty locally) |
 
 ## REST API
 
@@ -81,6 +84,9 @@ All routes except register and login need `Authorization: Bearer <token>`.
 |---|---|---|
 | POST | `/api/auth/register`, `/api/auth/login` | sign up / log in |
 | GET | `/api/auth/me` | current user |
+| PUT | `/api/auth/profile` | edit name / email (email change needs `currentPassword`) |
+| PUT | `/api/auth/password` | change password (`currentPassword`, `newPassword`) |
+| DELETE | `/api/auth/account` | delete my account (`password`); owned projects are deleted too |
 | GET, POST | `/api/projects` | list mine / create |
 | GET, PUT, DELETE | `/api/projects/:id` | read / rename (owner) / delete (owner) |
 | POST | `/api/projects/:id/members` | add a member by email (owner) |
@@ -107,14 +113,27 @@ The browser connects with its JWT. Members join `project:<id>` rooms; every user
 | `presence:update` | someone opens or leaves the board |
 | `notification` | a new notification for you |
 
-## Deploying
+## Deploying (Vercel frontend + Render backend)
 
-The Express server also serves the built React app, so one service is enough (for example on Render):
+### 1. Backend on Render
+- Push the repo to GitHub, then in Render choose **New > Blueprint** (uses `render.yaml`), or create a **Web Service** manually:
+  - **Root directory:** `server` · **Build:** `npm install` · **Start:** `npm start`
+- **Environment variables:** `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, and `CLIENT_URL` = your Vercel URL (e.g. `https://taskflow.vercel.app`, no trailing slash; comma-separate several)
+- In MongoDB Atlas, open Network Access and allow `0.0.0.0/0`.
+- Check `https://<your-service>.onrender.com/api/health`.
 
-- **Build command:** `cd client && npm install && npm run build && cd ../server && npm install`
-- **Start command:** `cd server && npm start`
-- **Environment:** `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`
-- In MongoDB Atlas, open Network Access and allow `0.0.0.0/0` so the host can connect.
+### 2. Frontend on Vercel
+- Import the repo and set **Root Directory** to `client` (framework: Vite, everything else default).
+- Open **`client/vercel.json`** and replace `https://YOUR-BACKEND.onrender.com` with your Render link (keep `/api/:path*` at the end). Commit and push.
+  - Vercel forwards `/api/*` requests to Render with that rewrite.
+  - The build also reads the same link for the live-update WebSocket connection, which cannot go through a Vercel rewrite. So the link only needs to be set in this one place.
+  - Other routes (`/profile`, `/projects/123`) fall back to `index.html`, so refreshing works.
+- On Render, set `CLIENT_URL` to your Vercel URL (needed for live updates; leave it empty to allow any origin).
+
+> Render's free plan sleeps after inactivity, so the first request can take ~30 seconds.
+
+### Single-service option
+Express can also serve the built React app: build with `cd client && npm install && npm run build && cd ../server && npm install`, start with `cd server && npm start`. Leave `VITE_API_URL` and `CLIENT_URL` empty (and ignore `client/vercel.json`).
 
 ## Screenshots
 

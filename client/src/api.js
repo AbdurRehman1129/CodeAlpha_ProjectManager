@@ -1,6 +1,8 @@
 // One place for talking to the Express API.
 // In dev, /api is proxied to :5000 by vite.config.js. In production Express serves both.
-const BASE = (import.meta.env.VITE_API_URL || '') + '/api';
+import { API_URL } from './config.js';
+
+const BASE = API_URL + '/api';
 
 export const tokenStore = {
   get() { try { return localStorage.getItem('tf_token'); } catch { return null; } },

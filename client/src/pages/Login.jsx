@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Logo } from '../components/Navbar.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -26,6 +28,7 @@ export default function Login() {
 
   return (
     <div className="auth-page">
+      <div className="auth-theme"><ThemeToggle /></div>
       <main className="auth-card card">
         <div className="auth-brand"><Logo /></div>
         <h1 className="auth-title">Welcome back</h1>
@@ -36,10 +39,7 @@ export default function Login() {
             Email
             <input type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} autoFocus />
           </label>
-          <label className="field">
-            Password
-            <input type="password" value={password} autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} />
-          </label>
+          <PasswordInput label="Password" value={password} autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} />
           <p className="form-error" role="alert">{error}</p>
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             {busy ? 'Logging in…' : 'Log in'}

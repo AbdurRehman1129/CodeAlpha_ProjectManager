@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { live, tokenStore } from '../api.js';
+import { SOCKET_URL } from '../config.js';
 import { useAuth } from './AuthContext.jsx';
 
 const SocketContext = createContext({ socket: null, connected: false });
 
 // One socket for the whole app while somebody is logged in.
 // In dev, vite proxies /socket.io to :5000. In production Express serves the app, so same origin.
-const URL = import.meta.env.VITE_API_URL || undefined;
+const URL = SOCKET_URL;
 
 export function SocketProvider({ children }) {
   const { user } = useAuth();

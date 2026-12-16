@@ -20,7 +20,10 @@ for (const key of ['MONGO_URI', 'JWT_SECRET']) {
 
 const app = express();
 
-app.use(cors());
+// CLIENT_URL = the deployed frontend (e.g. https://taskflow.vercel.app). Comma-separate several.
+// Leave it unset to allow any origin (fine for local development).
+const allowedOrigins = require('./utils/origins');
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '100kb' }));
 // Must come AFTER express.json(): remembers which browser tab sent the request, so live
 // events are not echoed back to the tab that made the change.

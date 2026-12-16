@@ -43,12 +43,18 @@ export function AuthProvider({ children }) {
     finish(await api('/auth/register', { method: 'POST', body: { name, email, password } }));
   }, [finish]);
 
+  // Used by the profile page after the name / email was saved
+  const updateUser = useCallback((u) => {
+    userCache.set(u);
+    setUser(u);
+  }, []);
+
   const logout = useCallback(() => {
     tokenStore.clear();
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(() => ({ user, loading, login, register, logout, updateUser }), [user, loading, login, register, logout, updateUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

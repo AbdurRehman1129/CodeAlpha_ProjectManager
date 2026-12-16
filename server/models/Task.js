@@ -13,7 +13,7 @@ const taskSchema = new mongoose.Schema(
     assignee: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     dueDate: { type: Date, default: null },
     order: { type: Number, default: 0 }, // position inside its column
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, // null once that account is deleted
     commentCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }

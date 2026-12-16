@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Projects from './pages/Projects.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
+import Profile from './pages/Profile.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function FullPageSpinner() {
@@ -41,6 +42,7 @@ export default function App() {
       <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
       <Route path="/" element={<Protected><Projects /></Protected>} />
       <Route path="/projects/:id" element={<Protected><ProjectPage /></Protected>} />
+      <Route path="/profile" element={<Protected><Profile /></Protected>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

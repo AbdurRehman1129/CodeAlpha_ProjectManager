@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Logo } from '../components/Navbar.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 export default function Register() {
   const { register } = useAuth();
@@ -33,6 +35,7 @@ export default function Register() {
 
   return (
     <div className="auth-page">
+      <div className="auth-theme"><ThemeToggle /></div>
       <main className="auth-card card">
         <div className="auth-brand"><Logo /></div>
         <h1 className="auth-title">Create your account</h1>
@@ -47,14 +50,8 @@ export default function Register() {
             Email
             <input type="email" value={form.email} autoComplete="email" onChange={set('email')} />
           </label>
-          <label className="field">
-            Password
-            <input type="password" value={form.password} maxLength={72} autoComplete="new-password" placeholder="at least 6 characters" onChange={set('password')} />
-          </label>
-          <label className="field">
-            Confirm password
-            <input type="password" value={form.confirm} maxLength={72} autoComplete="new-password" onChange={set('confirm')} />
-          </label>
+          <PasswordInput label="Password" value={form.password} maxLength={72} autoComplete="new-password" placeholder="At least 6 characters" onChange={set('password')} />
+          <PasswordInput label="Confirm password" value={form.confirm} maxLength={72} autoComplete="new-password" onChange={set('confirm')} />
           <p className="form-error" role="alert">{error}</p>
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             {busy ? 'Creating account…' : 'Create account'}

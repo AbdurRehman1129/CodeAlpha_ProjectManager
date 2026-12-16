@@ -10,7 +10,7 @@ const { isId } = require('./utils/helpers');
 //   project:<projectId>  everyone with that project's board open (task / comment / member events)
 exports.initSocket = (httpServer) => {
   const io = new Server(httpServer, {
-    cors: { origin: '*' }, // the JWT is sent in the handshake, not in cookies
+    cors: { origin: require('./utils/origins') }, // the JWT is sent in the handshake, not in cookies
   });
   realtime.attach(io);
 

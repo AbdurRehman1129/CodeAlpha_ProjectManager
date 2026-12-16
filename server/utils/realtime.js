@@ -55,3 +55,9 @@ exports.closeProjectRoom = (projectId) => {
   if (!io) return;
   io.in('project:' + projectId).socketsLeave('project:' + projectId);
 };
+
+// The account was deleted: close every open tab / socket of that user
+exports.disconnectUser = (userId) => {
+  if (!io) return;
+  io.in('user:' + userId).disconnectSockets(true);
+};
